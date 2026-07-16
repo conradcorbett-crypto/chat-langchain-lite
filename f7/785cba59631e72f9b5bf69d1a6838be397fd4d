@@ -1,0 +1,14 @@
+.github/workflows/evals.yml
+  h_e0649daf4c2899 19-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "f7785cba59631e72f9b5bf69d1a6838be397fd4d",
+  "prompts": {},
+  "humans": {
+    "h_e0649daf4c2899": {
+      "author": "Conrad Corbett <conrad.corbett@langchain.dev>"
+    }
+  }
+}
