@@ -16,22 +16,22 @@ jobs:
     runs-on: ubuntu-latest
     env:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      ANTHROPIC_BASE_URL: https://gateway.smith.langchain.com/anthropic
+      ANTHROPIC_CUSTOM_HEADERS: ${{ secrets.ANTHROPIC_CUSTOM_HEADERS }}   
       LANGSMITH_API_KEY: ${{ secrets.LANGSMITH_API_KEY }}
       LANGSMITH_PROJECT: ${{ secrets.LANGSMITH_PROJECT }}
       LANGSMITH_WORKSPACE_ID: ${{ secrets.LANGSMITH_WORKSPACE_ID }}
       DEMO_PRESENTER: ${{ vars.DEMO_PRESENTER }}
       LANGSMITH_TRACING: "true"
     steps:
-      # Run a single "after" experiment on the PR branch. We dropped the
-      # "before" run because the most common demo fixes (AGENTS.md prompt,
-      # tone) live in Context Hub — the PR diff is empty for those, so
-      # before/after would score identically. The pre-seeded baseline
-      # experiments (baseline-haiku-…, baseline-sonnet-…) already give
-      # the presenter a "before" reference in the dataset's experiment
-      # view. The threshold check on this run is what gates merge.
+      # Two experiments on the same LangSmith dataset (--skip-dataset):
+      # "before" on the PR base SHA, "after" on the PR head SHA. Only the
+      # after run applies --threshold 0.7 and gates merge. Prompt-only
+      # Context Hub fixes with an empty code diff can score similarly on
+      # both; this pair is for code before/after comparison.
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.base.sha }}
 
       - uses: actions/setup-python@v5
         with:
@@ -43,6 +43,19 @@ jobs:
       - name: Install dependencies
         run: uv sync
 
-      - name: Run evals on PR branch
+      - name: Run before evals on base branch
         run: |
-          uv run python -m scripts.run_evals --skip-dataset --threshold 0.7 --experiment-prefix "engine-${LANGSMITH_PROJECT}"
+          uv run python -m scripts.run_evals --skip-dataset \
+            --experiment-prefix "engine-before-pr-${{ github.event.pull_request.number }}-${LANGSMITH_PROJECT}"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Install dependencies (PR branch)
+        run: uv sync
+
+      - name: Run after evals on PR branch
+        run: |
+          uv run python -m scripts.run_evals --skip-dataset --threshold 0.7 \
+            --experiment-prefix "engine-after-pr-${{ github.event.pull_request.number }}-${LANGSMITH_PROJECT}"

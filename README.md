@@ -175,7 +175,7 @@ Six online evaluators are registered by `python -m scripts.setup`: `security_adv
 
 ## CI/CD
 
-`.github/workflows/evals.yml` runs automatically on every PR to `main`.
+`.github/workflows/evals.yml` runs when a PR to `main` has the `run-evals` label.
 
 Add these secrets to your repo (Settings → Secrets → Actions):
 - `ANTHROPIC_API_KEY`
@@ -186,13 +186,17 @@ Add these secrets to your repo (Settings → Secrets → Actions):
 `LANGSMITH_PROJECT` should match what you used locally — that's the project the agent traces against.
 
 ```
-PR opened → GitHub Actions → run_evals --skip-dataset --threshold 0.7
-                                          ↓
-                               scores < 0.7 → ❌ blocks merge
-                               scores ≥ 0.7 → ✅ mergeable
+PR labeled run-evals
+  → before: checkout base SHA → run_evals --skip-dataset
+              (engine-before-pr-N-… experiment; no threshold)
+  → after:  checkout head SHA → run_evals --skip-dataset --threshold 0.7
+              (engine-after-pr-N-… experiment)
+                    ↓
+         after scores < 0.7 → ❌ blocks merge
+         after scores ≥ 0.7 → ✅ mergeable
 ```
 
-CI runs evals on both the base branch (creating the "before" experiment) and the PR branch (creating the "after" experiment) in LangSmith automatically. Because `--skip-dataset` fetches the existing dataset from LangSmith by name, any examples Engine adds to the dataset are included in the eval run automatically.
+CI runs evals on both the base branch (creating the "before" experiment) and the PR branch (creating the "after" experiment) in LangSmith against the same dataset. Because `--skip-dataset` fetches the existing dataset from LangSmith by name, any examples Engine adds to the dataset are included in both runs automatically. Only the after run's threshold gates merge.
 
 ## Repo structure
 
