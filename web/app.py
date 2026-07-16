@@ -59,6 +59,7 @@ from langsmith import Client
 from langsmith.schemas import FeedbackConfig
 from starlette.responses import PlainTextResponse, RedirectResponse
 
+from agent.agent import _model_id
 from context import CONTEXT_HUB_REPO
 
 load_dotenv(override=True)
@@ -645,7 +646,15 @@ async def send(session, q: str = ""):
             stream_mode="messages-tuple",
             stream_resumable=True,
             if_not_exists="create",
-            metadata={"demo": "true", "demo_type": APP_SLUG},
+            # thread_id + model must ride on the root run's metadata so the
+            # Threads view can group multi-turn conversations and per-model /
+            # demo filtering works — mirrors agent._config on the scripted path.
+            metadata={
+                "demo": "true",
+                "demo_type": APP_SLUG,
+                "model": _model_id(),
+                "thread_id": thread_id,
+            },
             config={
                 "run_name": f"{APP_SLUG}-demo",
                 "tags": ["engine-demo", CONTEXT_HUB_REPO],
