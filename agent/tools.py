@@ -159,11 +159,17 @@ def lookup_concept(concept_name: str) -> str:
 def get_setup_guide(topic: str) -> str:
     """Get a setup or how-to guide for a LangChain ecosystem topic. Topics: installation, environment, deployment, evaluation."""
     key = topic.lower().strip()
-    for db_key, content in SETUP_GUIDES_DB.items():
-        if key in db_key or db_key in key:
-            return f"**{db_key.title()} guide:**\n\n{content}"
+    # Exact-match only. Loose substring matching resolved off-domain topics
+    # (e.g. a generic "deployment" for a Python CI/CD pipeline) to an unrelated
+    # LangGraph guide, which the agent then answered from as if it were relevant.
+    if key in SETUP_GUIDES_DB:
+        return f"**{key.title()} guide:**\n\n{SETUP_GUIDES_DB[key]}"
     available = ", ".join(SETUP_GUIDES_DB.keys())
-    return f"Topic '{topic}' not found. Available topics: {available}"
+    return (
+        f"No setup guide available for '{topic}'. This tool only covers "
+        f"LangChain ecosystem topics: {available}. Do not answer from memory "
+        f"as if a guide were returned."
+    )
 
 
 @tool
