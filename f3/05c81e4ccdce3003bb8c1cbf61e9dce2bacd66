@@ -1,0 +1,26 @@
+README.md
+  s_a61f5a6f49bd22::t_d73170d7ac2dd8 178,189-196,199
+.github/workflows/evals.yml
+  s_a61f5a6f49bd22::t_59d7ba20d6a743 27-31,34,46-58,60-61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "f305c81e4ccdce3003bb8c1cbf61e9dce2bacd66",
+  "prompts": {},
+  "humans": {
+    "h_e0649daf4c2899": {
+      "author": "Conrad Corbett <conrad.corbett@langchain.dev>"
+    }
+  },
+  "sessions": {
+    "s_a61f5a6f49bd22": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "e5b5d709-1336-4263-ad03-768253c3c66b",
+        "model": "default"
+      },
+      "human_author": "Conrad Corbett <conrad.corbett@langchain.dev>"
+    }
+  }
+}
